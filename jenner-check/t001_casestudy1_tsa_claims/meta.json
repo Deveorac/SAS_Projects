@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_casestudy1_tsa_claims",
+  "source_file": "CaseStudy1.sas",
+  "source_blob_sha": "e342bb3896a2655ddb695d51035be17d4980962b",
+  "source_commit": "1efb2b879d010987ae00c88d99b09a8e28eeef08",
+  "notes": "TSA claims: PROC IMPORT, dedupe, cleaning DATA step, FREQ/MEANS for Hawaii. Mock 10-row CSV written by autoexec stands in for the TSAClaims CSV; import path changed to a relative file name."
+}

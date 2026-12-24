@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_casestudy2_tourism",
+  "source_file": "CaseStudy2.sas",
+  "source_blob_sha": "3c1fb03ca8a6d069d017a3ca783c63ee7b955dfc",
+  "source_commit": "1efb2b879d010987ae00c88d99b09a8e28eeef08",
+  "notes": "Tourism cleaning DATA step, formats, merge with country info, FREQ/MEANS. Mock Case.Tourism and Case.country_info built in autoexec; libname path changed to '.'; the first PROC MEANS (not runnable as written) is omitted, the rest is unchanged."
+}

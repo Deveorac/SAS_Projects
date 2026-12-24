@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-24T17:40:01.599677Z",
+  "_captured_run_id": "r_069c0ddffbad4be2b0230ed795988684",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "PROCEDURE IMPORT used",
+    "1 duplicate observations were deleted.",
+    "The data set WORK.STATE has 4 observations and 16 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

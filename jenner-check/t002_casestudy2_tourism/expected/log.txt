@@ -1,0 +1,195 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          libname case ".";
+NOTE: Libref CASE was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_074b26c2cb074f8d855a323415fddb89
+3          data case.tourism;
+4          	length Country $60 Series $10;
+5          	array _y{19} $8 _1995-_2013;
+6          	input A Country & Series $ _2014 $;
+7          	do i=1 to 19; _y{i}="1"; end;
+8          	drop i;
+9          	datalines;
+25         ;
+26         run;
+
+NOTE: The data set CASE.TOURISM has 15 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+27         data case.country_info;
+28         	length Country $300;
+29         	input Country & Continent;
+30         	datalines;
+33         ;
+34         run;
+
+NOTE: The data set CASE.COUNTRY_INFO has 2 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+35
+36
+37         libname case ".";
+NOTE: Libref CASE was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_074b26c2cb074f8d855a323415fddb89
+38
+39
+40         data clean_tourism;
+41         	length Country_Name $300 Tourism_Type $20;
+42         	retain Country_Name "" Tourism_Type"";
+43
+44         	set Case.Tourism(Drop=_1995-_2013);
+45
+46         	if A ne . then Country_Name=Country;
+47         	if lowcase(Country) = "inbound tourism"
+48         			then Tourism_Type = "Inbound tourism";
+49         		else if lowcase(Country) = "outbound tourism"
+50         			then Tourism_Type = "Outbound tourism";
+51         	if Country_Name ne Country and Country ne Tourism_Type;
+52
+53         	series = upcase(series);
+54         	if series = ".." then Series="";
+55
+56         	ConversionType = scan(country, -1, " ");
+57
+58         	if _2014 = ".." then _2014 = ".";
+59
+60         	if ConversionType = "Mn" then do;
+61         		if _2014 ne "." then Y2014 = input(_2014, 16.) * 1000000;
+62         			else Y2014 = .;
+63         		Category = cat(scan(Country, 1, "-","r"), " - US$");
+64         		end;
+65
+66         	else if ConversionType = "Thousands" then do;
+67         		if _2014 ne "." then Y2014 = input(_2014, 16.) * 1000;
+68         			else Y2014 = .;
+69         		Category = scan(Country, 1, "-","r");
+70         		end;
+71
+72         	format y2014 comma25.;
+73         	drop A ConversionType Country _2014;
+74         run;
+
+NOTE: There were 15 observations read from the data set CASE.TOURISM.
+NOTE: The data set WORK.CLEAN_TOURISM has 7 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+75
+76
+77         proc freq data=clean_tourism;
+78         	tables category tourism_type series;
+79         run;
+NOTE: There were 7 observations read from the data set WORK.CLEAN_TOURISM.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+80
+81
+82
+83         proc format;
+84         	value contID
+85         		1 = "North America"
+86         		2 = "South America"
+87         		3 = "Europe"
+88         		4 = "Africa"
+89         		5 = "Asia"
+90         		6 = "Oceania"
+91         		7 = "Antarctica";
+92         run;
+NOTE: Format CONTID has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+93
+94         proc sort data=Case.country_info(rename=(Country=Country_Name))
+95         	out=country_sorted;
+96         	by country_name;
+97         run;
+NOTE: There were 2 observations read from the data set CASE.COUNTRY_INFO.
+NOTE: The data set WORK.COUNTRY_SORTED has 2 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+98
+99         data final nocountry;
+100        	merge clean_tourism(in=t) country_sorted(in=c);
+101        	by country_name;
+102        	if t=1 and c=1 then output final;
+103        	if (t=1 and c=0) and first.country_name = 1 then output nocountry;
+104        	format continent contid.;
+105        run;
+
+NOTE: There were 7 observations read from the data set WORK.CLEAN_TOURISM.
+NOTE: There were 2 observations read from the data set WORK.COUNTRY_SORTED.
+NOTE: The data set WORK.FINAL has 6 observations and 6 variables.
+NOTE: The data set WORK.NOCOUNTRY has 1 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+106
+107
+108        proc freq data=final nlevels;
+109        	tables country_name /nocum nopercent;
+110        run;
+NOTE: There were 6 observations read from the data set WORK.FINAL.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111
+112        proc means data=final mean maxdec=0 order=freq;
+113        	var Y2014;
+114        	class Continent;
+115        	where category = "Arrivals";
+116        run;
+NOTE: There were 2 observations read from the data set WORK.FINAL.
+      WHERE category='Arrivals';
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+117
+118        proc means data=final mean maxdec=0;
+119        	var Y2014;
+120        	where lowcase(Category) contains "tourism expenditure in other countries";
+121        run;
+NOTE: There were 2 observations read from the data set WORK.FINAL.
+      WHERE LOWCASE(Category) contains 'tourism expenditure in other countries';
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
