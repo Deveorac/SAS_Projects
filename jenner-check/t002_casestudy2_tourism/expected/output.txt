@@ -1,0 +1,61 @@
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     1
+
+                                                   The FREQ Procedure
+
+                                                                                    Cumulative    Cumulative
+           Category                                        Frequency     Percent     Frequency      Percent
+           -------------------------------------------------------------------------------------------------
+           Arrivals                                               3       42.86             3        42.86
+           Tourism expenditure in other countries - US$           2       28.57             5        71.43
+           Tourism expenditure in the country - US$               2       28.57             7       100.00
+
+                                                                      Cumulative    Cumulative
+                         Tourism_Type        Frequency     Percent     Frequency      Percent
+                         ---------------------------------------------------------------------
+                         Inbound tourism            5       71.43             5        71.43
+                         Outbound tourism           2       28.57             7       100.00
+
+                                                                 Cumulative    Cumulative
+                              Series    Frequency     Percent     Frequency      Percent
+                              -----------------------------------------------------------
+                              TF               7      100.00             7       100.00
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     2
+
+                                                   The FREQ Procedure
+
+Number of Variable Levels
+
+Variable                 Levels
+--------------------------------
+Country_Name                  2
+
+
+                                               Country_Name    Frequency
+                                               -------------------------
+                                               Brazil                 3
+                                               France                 3
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     3
+
+                                                  The MEANS Procedure
+
+                                               Analysis Variable : Y2014
+
+                                                             N
+                                          Continent        Obs            Mean
+                                          ------------------------------------
+                                          South America      1         6429000
+
+                                          Europe             1        83700000
+                                          ------------------------------------
+
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     4
+
+                                                  The MEANS Procedure
+
+                                               Analysis Variable : Y2014
+
+                                                              Mean
+                                                      ------------
+                                                       37000000000
+                                                      ------------
+

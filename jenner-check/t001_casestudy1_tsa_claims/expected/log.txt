@@ -1,0 +1,248 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          filename tsa "TSAClaims2002_2017.csv";
+3          data _null_;
+4          	file tsa;
+5          	put 'Claim_Number,Date_Received,Incident_Date,Airport_Code,Airport_Name,Claim_Type,Claim_Site,Item_Category,Close_Amount,Disposition,StateName,State,County,City';
+6          	put '2002051,10-Jan-2003,12-Dec-2002,HNL,Honolulu International,Property Damage,Checked Baggage,Clothing,25,Approve in Full,hawaii,hi,Honolulu,Honolulu';
+7          	put '2003052,15-Feb-2004,01-Feb-2004,HNL,Honolulu International,Passenger Property Loss,Checkpoint,Jewelry,0,Deny,HAWAII,HI,Honolulu,Honolulu';
+8          	put '2004053,20-Mar-2005,10-Mar-2005,LAX,Los Angeles International,Property Damage/Personal Injury,Checked Baggage,Electronics,120.5,Settle,california,CA,Los Angeles,Los Angeles';
+9          	put '2004053,20-Mar-2005,10-Mar-2005,LAX,Los Angeles International,Property Damage/Personal Injury,Checked Baggage,Electronics,120.5,Settle,california,CA,Los Angeles,Los Angeles';
+10         	put '2005054,05-May-2006,01-May-2006,JFK,John F Kennedy,Passenger Property Loss/Personal Injury,-,Camera,,-,new york,NY,Queens,New York';
+11         	put '2006055,01-Jan-2007,15-Jan-2007,HNL,Honolulu International,Property Damage,Checkpoint,Clothing,40,Approve in Full,hawaii,HI,Honolulu,Honolulu';
+12         	put '2007056,02-Feb-2008,03-Jan-2008,HNL,Honolulu International,Passenger Property Loss/Personal Injur,Checked Baggage,Watch,75,Closed: Canceled,hawaii,hi,Honolulu,Honolulu';
+13         	put '2008057,03-Mar-2009,01-Mar-2009,ORD,Chicago OHare,,Checkpoint,Laptop,300,losed: Contractor Claim,illinois,IL,Cook,Chicago';
+14         	put '2009058,04-Apr-2010,01-Apr-2010,HNL,Honolulu International,Property Damage,Checkpoint,Clothing,15,Approve in Full,hawaii,HI,Honolulu,Honolulu';
+15         	put '2010059,05-May-2011,01-May-2011,SEA,Seattle Tacoma,Property Damage,Checked Baggage,Bag,60,Settle,washington,WA,King,Seattle';
+16         run;
+NOTE: Writing to fileref tsa (/tmp/work/r_069c0ddffbad4be2b0230ed795988684/TSAClaims2002_2017.csv)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+17
+18         proc import datafile = "TSAClaims2002_2017.csv"
+19         		dbms = csv
+20         		out = Claims
+21         		replace;
+22         	guessingrows = max;
+23         run;
+10 rows created in WORK.CLAIMS from TSAClaims2002_2017.csv.
+NOTE: WORK.CLAIMS data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+24
+25
+26         /*Data Exploration*/
+27
+28         proc contents data=Claims varnum;
+29         run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+30
+31         proc freq data=Claims;
+32         	tables Claim_site
+33         		Disposition
+34         		Claim_Type
+35         		Date_Received
+36         		Incident_Date / nocum nopercent;
+37         	format incident_date date_received year4.;
+38         run;
+NOTE: There were 10 observations read from the data set WORK.CLAIMS.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39
+40         proc print data=Claims;
+41         	where date_received < incident_date;
+42         	format date_received incident_date date9.;
+43         run;
+
+NOTE: There were 1 observations read from the data set WORK.CLAIMS.
+      WHERE date_received<incident_date;
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+44
+45         /*Remove duplicates*/
+46
+47         proc sort data=Claims
+48         	out = Claims_nodups noduprecs;
+49         	by _all_;
+50         run;
+NOTE: There were 10 observations read from the data set WORK.CLAIMS.
+NOTE: 1 duplicate observations were deleted.
+NOTE: The data set WORK.CLAIMS_NODUPS has 9 observations and 14 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+51
+52         /*Sort ascending incident date*/
+53
+54         proc sort data=Claims_nodups;
+55         	by Incident_date; run;
+NOTE: There were 9 observations read from the data set WORK.CLAIMS_NODUPS.
+NOTE: The data set WORK.CLAIMS_NODUPS has 9 observations and 14 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+56
+57         /*Clean data*/
+58
+59         data Claims_clean;
+60         	set claims_nodups;
+61         	if Claim_site in ("-", "") then Claim_site = "Unknown";
+62         	if Disposition in ("-", "") then Disposition = "Unknown";
+63         		else if Disposition = "losed: Contractor Claim"
+64         			then Disposition = "Closed:Contractor Claim";
+65         		else if Disposition = "Closed: Canceled"
+66         			then Disposition = "Closed:Canceled";
+67         	if Claim_type in ("-", "") then Claim_Type = "Unknown";
+68         		else if Claim_Type= "Passenger Property Loss/Personal Injur"
+69         			then Claim_Type = "Passenger Property Loss";
+70         		else if Claim_Type = "Passenger Property Loss/Personal Injury"
+71         			then Claim_Type = "Passenger Property Loss";
+72         		else if Claim_Type = "Property Damage/Personal Injury"
+73         			then Claim_Type = "Property Damage";
+74         	State = upcase(state);
+75         	StateName = propcase(StateName);
+76         	if (Incident_Date > Date_Received or
+77         		Date_Received = . or
+78         		Incident_Date = . or
+79         		Year(Incident_Date) < 2002 or
+80         		Year(Incident_Date) > 2017 or
+81         		Year(Date_Received) < 2002 or
+82         		Year(Date_Received) > 2017) then Date_Issues = "Needs Review";
+83         	format Incident_Date Date_Received date9. Close_Amount Dollar20.2;
+84         	Inc_year = Year(Incident_Date);
+85         run;
+
+NOTE: There were 9 observations read from the data set WORK.CLAIMS_NODUPS.
+NOTE: The data set WORK.CLAIMS_CLEAN has 9 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+86
+87
+88
+89
+90         proc freq data=Claims_clean order=freq;
+91         	tables Claim_site
+92         		Disposition
+93         		Claim_Type
+94         		Inc_year
+95         		Date_Issues / nocum nopercent;
+96         run;
+NOTE: There were 9 observations read from the data set WORK.CLAIMS_CLEAN.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+97
+98
+99         /*Analysis*/
+100
+101        /*How many date issues are there?*/
+102
+103        /*Do incidents increase or decrease from 2004 to 2017?*/
+104        ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+105        proc freq data=Claims_clean;
+106        	table Incident_Date / nocum nopercent plots=freqplot;
+107        	format Incident_Date year4.;
+108        	where date_issues is null;
+109        run;
+NOTE: There were 8 observations read from the data set WORK.CLAIMS_CLEAN.
+      WHERE date_issues is null;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+110        /*What was the first year were frequency fell below 10,000*/
+111
+112        /*In Hawaii, how many property damage claims were there*/
+113
+114        %let state = HI;
+115
+116        data State_all;
+117        	set Claims_clean;
+118        	where State = 'HI';
+119        run;
+
+NOTE: There were 5 observations read from the data set WORK.CLAIMS_CLEAN.
+      WHERE State='HI';
+NOTE: The data set WORK.STATE_ALL has 5 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+120
+121        data State;
+122        	set State_all;
+123        	where date_issues is null;
+124        run;
+
+NOTE: There were 4 observations read from the data set WORK.STATE_ALL.
+      WHERE date_issues is null;
+NOTE: The data set WORK.STATE has 4 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+125
+126        proc freq data=State order=freq;
+127        	tables Claim_Type
+128        	Claim_Site
+129        	Disposition / nocum nopercent;
+130        run;
+NOTE: There were 4 observations read from the data set WORK.STATE.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+131
+132        proc means data=State mean;
+133        	var Close_Amount;
+134        run;
+NOTE: There were 4 observations read from the data set WORK.STATE.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+135
+136
+137        /*In Hawaii, how many incidents occurred at the checkpoint*/
+138
+139        /*In Hawaii, how many claims were approved in full*/
+140
+141        /*In Hawaii, what is the average Close amount*/
+142
+143
+144
+145
+146
+147

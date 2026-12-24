@@ -1,0 +1,202 @@
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     1
+
+                                                 The CONTENTS Procedure
+
+                         Data Set Name        WORK.CLAIMS            Observations          10
+                         Member Type          DATA                   Variables             14
+                         Engine               PARQUET                Indexes               0
+                         Created              12/24/2026 17:40:01    Observation Length    184
+                         Last Modified        12/24/2026 17:40:01    Deleted Observations  0
+                         Protection                                  Compressed            NO
+                         Data Set Type                               Sorted                NO
+                         Label
+                         Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+Data Set Page Size  16384
+Max Obs per Page    88
+Filename            /tmp/work/r_069c0ddffbad4be2b0230ed795988684/work/57e310de-e1cf-4f10-a39f-083811d73d9e/claims.parque
+                    t
+Release Created     1.5.148
+Host Created        LINUX
+Inode Number        16548024
+Access Permission   rw-r--r--
+File Size (bytes)   12224
+
+
+                                               Variables in Creation Order
+
+                                 #    Variable         Type    Len    Format    Informat
+
+                                 1    Claim_Number     Num       8              BEST32.
+                                 2    Date_Received    Num       8    DATE9.    DATE9.
+                                 3    Incident_Date    Num       8    DATE9.    DATE9.
+                                 4    Airport_Code     Char      3    $3.       $3.
+                                 5    Airport_Name     Char     25    $25.      $25.
+                                 6    Claim_Type       Char     39    $39.      $39.
+                                 7    Claim_Site       Char     15    $15.      $15.
+                                 8    Item_Category    Char     11    $11.      $11.
+                                 9    Close_Amount     Num       8              BEST32.
+                                10    Disposition      Char     23    $23.      $23.
+                                11    StateName        Char     10    $10.      $10.
+                                12    State            Char      2    $2.       $2.
+                                13    County           Char     11    $11.      $11.
+                                14    City             Char     11    $11.      $11.
+
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     2
+
+                                                   The FREQ Procedure
+
+                                              Claim_Site         Frequency
+                                              ----------------------------
+                                              -                         1
+                                              Checked Baggage           5
+                                              Checkpoint                4
+
+                                          Disposition                Frequency
+                                          ------------------------------------
+                                          -                                 1
+                                          Approve in Full                   3
+                                          Closed: Canceled                  1
+                                          Deny                              1
+                                          Settle                            3
+                                          losed: Contractor Claim           1
+
+                                  Claim_Type                                 Frequency
+                                  ----------------------------------------------------
+                                  Passenger Property Loss                           1
+                                  Passenger Property Loss/Personal Injur            1
+                                  Passenger Property Loss/Personal Injury           1
+                                  Property Damage                                   4
+                                  Property Damage/Personal Injury                   2
+
+                                                 Frequency Missing = 1
+
+                                               Date_Received    Frequency
+                                               --------------------------
+                                                        2003           1
+                                                        2004           1
+                                                        2005           2
+                                                        2006           1
+                                                        2007           1
+                                                        2008           1
+                                                        2009           1
+                                                        2010           1
+                                                        2011           1
+
+                                               Incident_Date    Frequency
+                                               --------------------------
+                                                        2002           1
+                                                        2004           1
+                                                        2005           2
+                                                        2006           1
+                                                        2007           1
+                                                        2008           1
+                                                        2009           1
+                                                        2010           1
+                                                        2011           1
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     3
+
+                       Claim_        Date_    Incident_    Airport_
+               Obs     Number     Received       Date        Code      Airport_Name
+
+                6     2006055    01JAN2007    15JAN2007      HNL       Honolulu International
+
+                                                                                    Item_          Close_
+               Obs    Claim_Type                                 Claim_Site         Category       Amount
+
+                6     Property Damage                            Checkpoint         Clothing         40
+
+
+               Obs    Disposition                StateName     State    County         City
+
+                6     Approve in Full            hawaii         HI      Honolulu       Honolulu
+
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     4
+
+                                                   The FREQ Procedure
+
+                                              Claim_Site         Frequency
+                                              ----------------------------
+                                              Checked Baggage           4
+                                              Checkpoint                4
+                                              Unknown                   1
+
+                                          Disposition                Frequency
+                                          ------------------------------------
+                                          Approve in Full                   3
+                                          Settle                            2
+                                          Closed:Canceled                   1
+                                          Closed:Contractor Claim           1
+                                          Deny                              1
+                                          Unknown                           1
+
+                                          Claim_Type                 Frequency
+                                          ------------------------------------
+                                          Property Damage                   5
+                                          Passenger Property Loss           3
+                                          Unknown                           1
+
+                                                 Inc_year    Frequency
+                                                 ---------------------
+                                                     2002           1
+                                                     2004           1
+                                                     2005           1
+                                                     2006           1
+                                                     2007           1
+                                                     2008           1
+                                                     2009           1
+                                                     2010           1
+                                                     2011           1
+
+                                               Date_Issues     Frequency
+                                               -------------------------
+                                               Needs Review           1
+
+                                                 Frequency Missing = 8
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     5
+
+                                                   The FREQ Procedure
+
+                                               Incident_Date    Frequency
+                                               --------------------------
+                                                        2002           1
+                                                        2004           1
+                                                        2005           1
+                                                        2006           1
+                                                        2008           1
+                                                        2009           1
+                                                        2010           1
+                                                        2011           1
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     6
+
+                                                   The FREQ Procedure
+
+                                          Claim_Type                 Frequency
+                                          ------------------------------------
+                                          Passenger Property Loss           2
+                                          Property Damage                   2
+
+                                              Claim_Site         Frequency
+                                              ----------------------------
+                                              Checked Baggage           2
+                                              Checkpoint                2
+
+                                              Disposition        Frequency
+                                              ----------------------------
+                                              Approve in Full           2
+                                              Closed:Canceled           1
+                                              Deny                      1
+                                                   The Jenner System             17:40 Thursday, December 24, 2026     7
+
+                                                  The MEANS Procedure
+
+                                            Analysis Variable : Close_Amount
+
+                                                              Mean
+                                                      ------------
+                                                        28.7500000
+                                                      ------------
+
